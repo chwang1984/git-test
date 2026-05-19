@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>励志名言生成器</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #a8c0ff 0%, #8ec5fc 30%, #d4a5e8 70%, #c084e0 100%);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 40px 20px;
+}
+
+.app {
+  display: flex;
+  gap: 32px;
+  max-width: 1100px;
+  width: 100%;
+  align-items: flex-start;
+}
+
+.main-area {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+h1 {
+  font-size: 28px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 2px 12px rgba(0,0,0,0.15);
+  margin-bottom: 32px;
+  letter-spacing: 2px;
+}
+
+.card {
+  width: 100%;
+  max-width: 520px;
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(12px);
+  border-radius: 24px;
+  padding: 48px 40px 40px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.12), 0 8px 24px rgba(0,0,0,0.08);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  position: relative;
+}
+
+.card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 28px 72px rgba(0,0,0,0.18), 0 10px 28px rgba(0,0,0,0.10);
+}
+
+.quote-wrapper {
+  min-height: 180px;
+  position: relative;
+}
+
+.quote-text {
+  font-size: 22px;
+  line-height: 1.7;
+  color: #2c3e50;
+  font-weight: 500;
+  text-align: center;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  position: relative;
+}
+
+.quote-text::before {
+  content: '\201C';
+  font-size: 64px;
+  color: #a8c0ff;
+  position: absolute;
+  top: -28px;
+  left: -10px;
+  font-family: Georgia, serif;
+  line-height: 1;
+}
+
+.quote-text.fade-out {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.quote-text.fade-in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.author {
+  text-align: right;
+  margin-top: 24px;
+  font-size: 16px;
+  color: #7f8c9b;
+  font-style: italic;
+  padding-right: 8px;
+}
+
+.author::before {
+  content: '—— ';
+}
+
+.card-actions {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.btn {
+  border: none;
+  border-radius: 12px;
+  padding: 12px 28px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(102,126,234,0.35);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 24px rgba(102,126,234,0.45);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+.btn-fav {
+  background: rgba(102,126,234,0.10);
+  color: #667eea;
+  border: 2px solid rgba(102,126,234,0.20);
+}
+
+.btn-fav:hover {
+  background: rgba(102,126,234,0.18);
+  border-color: rgba(102,126,234,0.35);
+}
+
+.btn-fav.favorited {
+  background: rgba(231,76,60,0.10);
+  color: #e74c3c;
+  border-color: rgba(231,76,60,0.25);
+}
+
+.btn-fav.favorited:hover {
+  background: rgba(231,76,60,0.18);
+  border-color: rgba(231,76,60,0.40);
+}
+
+/* Favorites sidebar */
+.fav-panel {
+  width: 320px;
+  flex-shrink: 0;
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(12px);
+  border-radius: 24px;
+  padding: 28px 24px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.10);
+  max-height: calc(100vh - 80px);
+  display: flex;
+  flex-direction: column;
+}
+
+.fav-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid rgba(0,0,0,0.06);
+}
+
+.fav-header h2 {
+  font-size: 18px;
+  font-weight: 700;
+  color: #2c3e50;
+}
+
+.fav-count {
+  font-size: 13px;
+  color: #95a5a6;
+  font-weight: 400;
+  margin-left: 8px;
+}
+
+.btn-clear {
+  background: none;
+  border: none;
+  color: #95a5a6;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 4px 10px;
+  border-radius: 8px;
+  transition: all 0.2s;
+}
+
+.btn-clear:hover {
+  background: rgba(231,76,60,0.10);
+  color: #e74c3c;
+}
+
+.fav-list {
+  list-style: none;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+.fav-list::-webkit-scrollbar {
+  width: 4px;
+}
+
+.fav-list::-webkit-scrollbar-thumb {
+  background: rgba(0,0,0,0.15);
+  border-radius: 4px;
+}
+
+.fav-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 12px;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-bottom: 6px;
+  border: 1px solid transparent;
+}
+
+.fav-item:hover {
+  background: rgba(102,126,234,0.08);
+  border-color: rgba(102,126,234,0.15);
+}
+
+.fav-item-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.fav-item-quote {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #2c3e50;
+  font-weight: 500;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.fav-item-author {
+  font-size: 12px;
+  color: #95a5a6;
+  margin-top: 4px;
+  font-style: italic;
+}
+
+.btn-remove-fav {
+  background: none;
+  border: none;
+  color: #bdc3c7;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 4px;
+  line-height: 1;
+  border-radius: 8px;
+  transition: all 0.2s;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.btn-remove-fav:hover {
+  background: rgba(231,76,60,0.10);
+  color: #e74c3c;
+}
+
+.fav-empty {
+  text-align: center;
+  color: #bdc3c7;
+  padding: 40px 0;
+  font-size: 14px;
+}
+
+@media (max-width: 820px) {
+  .app {
+    flex-direction: column;
+    align-items: center;
+  }
+  .fav-panel {
+    width: 100%;
+    max-width: 520px;
+    max-height: none;
+  }
+  body {
+    padding: 20px 16px;
+  }
+  .card {
+    padding: 36px 24px 28px;
+  }
+  .quote-text {
+    font-size: 19px;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="main-area">
+    <h1>✨ 每日一言</h1>
+    <div class="card">
+      <div class="quote-wrapper">
+        <div class="quote-text" id="quoteText"></div>
+        <div class="author" id="authorText"></div>
+      </div>
+      <div class="card-actions">
+        <button class="btn btn-primary" id="newQuoteBtn">🎲 随机名言</button>
+        <button class="btn btn-fav" id="favBtn">🤍 收藏</button>
+      </div>
+    </div>
+  </div>
+  <div class="fav-panel">
+    <div class="fav-header">
+      <h2>📖 我的收藏 <span class="fav-count" id="favCount">0</span></h2>
+      <button class="btn-clear" id="clearAllBtn">🗑️ 清空</button>
+    </div>
+    <ul class="fav-list" id="favList"></ul>
+  </div>
+</div>
+
+<script>
+const quotes = [
+  { text: '生活就像一盒巧克力，你永远不知道下一颗是什么味道。', author: '阿甘正传' },
+  { text: '不要问你的国家能为你做什么，而要问你能为你的国家做什么。', author: '约翰·F·肯尼迪' },
+  { text: '唯一值得我们恐惧的就是恐惧本身。', author: '富兰克林·D·罗斯福' },
+  { text: '天才是1%的灵感加上99%的汗水。', author: '托马斯·爱迪生' },
+  { text: '我行，我能行，我一定行！', author: '拿破仑·希尔' },
+  { text: '千里之行，始于足下。', author: '老子' },
+  { text: '不积跬步，无以至千里；不积小流，无以成江海。', author: '荀子' },
+  { text: '天行健，君子以自强不息。', author: '周易' },
+  { text: '人生自古谁无死，留取丹心照汗青。', author: '文天祥' },
+  { text: '会当凌绝顶，一览众山小。', author: '杜甫' },
+  { text: '长风破浪会有时，直挂云帆济沧海。', author: '李白' },
+  { text: '山重水复疑无路，柳暗花明又一村。', author: '陆游' },
+  { text: '宝剑锋从磨砺出，梅花香自苦寒来。', author: '警世贤文' },
+  { text: '世上无难事，只怕有心人。', author: '民间谚语' },
+  { text: '志当存高远。', author: '诸葛亮' },
+  { text: '非淡泊无以明志，非宁静无以致远。', author: '诸葛亮' },
+  { text: '天生我材必有用，千金散尽还复来。', author: '李白' },
+  { text: '路漫漫其修远兮，吾将上下而求索。', author: '屈原' },
+  { text: '业精于勤，荒于嬉；行成于思，毁于随。', author: '韩愈' },
+  { text: '勿以恶小而为之，勿以善小而不为。', author: '刘备' },
+  { text: '老骥伏枥，志在千里；烈士暮年，壮心不已。', author: '曹操' },
+  { text: '千磨万击还坚劲，任尔东西南北风。', author: '郑燮' },
+  { text: '不经一番寒彻骨，怎得梅花扑鼻香。', author: '黄蘖禅师' },
+  { text: '成功的秘密在于始终如一地追求目标。', author: '本杰明·迪斯雷利' },
+  { text: '不要等待机会，而要创造机会。', author: '乔治·伯纳德·肖' },
+  { text: '坚持就是胜利。', author: '温斯顿·丘吉尔' },
+  { text: '想象力比知识更重要。', author: '阿尔伯特·爱因斯坦' },
+  { text: '不要因为结束而哭泣，要为曾经发生而微笑。', author: '阿尔伯特·爱因斯坦' },
+  { text: '勇敢不是没有恐惧，而是战胜恐惧。', author: '纳尔逊·曼德拉' },
+  { text: '教育是改变世界最强大的武器。', author: '纳尔逊·曼德拉' },
+  { text: '活着就是为了改变世界，没有其他原因。', author: '史蒂夫·乔布斯' },
+  { text: '你的时间有限，所以不要浪费时间活在别人的生活里。', author: '史蒂夫·乔布斯' },
+  { text: 'stay hungry, stay foolish.', author: '史蒂夫·乔布斯' },
+  { text: '不害怕是正常的，但不行动就是浪费机会。', author: '奥普拉·温弗瑞' },
+  { text: '你最大的对手不是别人，而是你自己。', author: '佚名' },
+  { text: '用心去做每一件小事，大事自然会成就。', author: '佚名' },
+];
+
+const STORAGE_KEY = 'favQuotes';
+
+let currentQuote = null;
+let favorites = loadFavorites();
+
+const quoteEl = document.getElementById('quoteText');
+const authorEl = document.getElementById('authorText');
+const newQuoteBtn = document.getElementById('newQuoteBtn');
+const favBtn = document.getElementById('favBtn');
+const favList = document.getElementById('favList');
+const favCount = document.getElementById('favCount');
+const clearAllBtn = document.getElementById('clearAllBtn');
+
+function loadFavorites() {
+  try {
+    const data = localStorage.getItem(STORAGE_KEY);
+    return data ? JSON.parse(data) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveFavorites() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(favorites));
+}
+
+function getRandomQuote() {
+  return quotes[Math.floor(Math.random() * quotes.length)];
+}
+
+function displayQuote(quote, animate = false) {
+  currentQuote = quote;
+  if (animate) {
+    quoteEl.classList.add('fade-out');
+    setTimeout(() => {
+      quoteEl.textContent = quote.text;
+      authorEl.textContent = quote.author;
+      quoteEl.classList.remove('fade-out');
+      quoteEl.classList.add('fade-in');
+      setTimeout(() => quoteEl.classList.remove('fade-in'), 350);
+    }, 300);
+  } else {
+    quoteEl.textContent = quote.text;
+    authorEl.textContent = quote.author;
+  }
+  updateFavBtnState();
+}
+
+function isFavorited(quote) {
+  return favorites.some(f => f.text === quote.text && f.author === quote.author);
+}
+
+function updateFavBtnState() {
+  if (!currentQuote) return;
+  const liked = isFavorited(currentQuote);
+  favBtn.textContent = liked ? '❤️ 已收藏' : '🤍 收藏';
+  favBtn.classList.toggle('favorited', liked);
+}
+
+function toggleFavorite(quote) {
+  const idx = favorites.findIndex(f => f.text === quote.text && f.author === quote.author);
+  if (idx !== -1) {
+    favorites.splice(idx, 1);
+  } else {
+    favorites.push({ ...quote });
+  }
+  saveFavorites();
+  renderFavList();
+  updateFavBtnState();
+}
+
+function removeFavorite(quote) {
+  const idx = favorites.findIndex(f => f.text === quote.text && f.author === quote.author);
+  if (idx !== -1) {
+    favorites.splice(idx, 1);
+    saveFavorites();
+    renderFavList();
+    updateFavBtnState();
+  }
+}
+
+function clearAllFavorites() {
+  if (favorites.length === 0) return;
+  favorites = [];
+  saveFavorites();
+  renderFavList();
+  updateFavBtnState();
+}
+
+function renderFavList() {
+  favList.innerHTML = '';
+  favCount.textContent = favorites.length;
+
+  if (favorites.length === 0) {
+    favList.innerHTML = '<li class="fav-empty">还没有收藏的名言</li>';
+    return;
+  }
+
+  favorites.forEach((quote) => {
+    const li = document.createElement('li');
+    li.className = 'fav-item';
+
+    const textDiv = document.createElement('div');
+    textDiv.className = 'fav-item-text';
+
+    const quoteSpan = document.createElement('div');
+    quoteSpan.className = 'fav-item-quote';
+    quoteSpan.textContent = quote.text;
+
+    const authorSpan = document.createElement('div');
+    authorSpan.className = 'fav-item-author';
+    authorSpan.textContent = quote.author;
+
+    textDiv.appendChild(quoteSpan);
+    textDiv.appendChild(authorSpan);
+
+    textDiv.addEventListener('click', () => {
+      displayQuote(quote, true);
+    });
+
+    const removeBtn = document.createElement('button');
+    removeBtn.className = 'btn-remove-fav';
+    removeBtn.textContent = '✕';
+    removeBtn.title = '移除收藏';
+    removeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      removeFavorite(quote);
+    });
+
+    li.appendChild(textDiv);
+    li.appendChild(removeBtn);
+    favList.appendChild(li);
+  });
+}
+
+newQuoteBtn.addEventListener('click', () => {
+  const quote = getRandomQuote();
+  displayQuote(quote, true);
+});
+
+favBtn.addEventListener('click', () => {
+  if (!currentQuote) return;
+  toggleFavorite(currentQuote);
+});
+
+clearAllBtn.addEventListener('click', clearAllFavorites);
+
+const initial = getRandomQuote();
+displayQuote(initial, false);
+renderFavList();
+</script>
+</body>
+</html>
